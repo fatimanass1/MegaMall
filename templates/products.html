@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}All Products – MegaMall{% endblock %}
+
+{% block content %}
+
+<!-----------------------------search section---------------------------------->
+<section class="products-search">
+  <h1 data-i18n-html="products_title">
+    All <span>Products</span>
+  </h1>
+
+  <p data-i18n-html="products_subtitle">
+    Browse thousands of products from top brands at unbeatable prices and enjoy endless<br>
+    shopping choices.
+  </p>
+
+  <div class="product-box">
+    <i class="fa-solid fa-magnifying-glass"></i>
+
+    <!-- placeholder قابل للترجمة -->
+    <input type="text" id="productSearch" placeholder="Search for products..."
+      data-i18n-placeholder="products_search_placeholder" value="{{ initial_search or '' }}">
+
+    <button id="searchBtn" class="search-btn" data-i18n="shops_search_btn">
+      Search
+    </button>
+
+    <div class="search-box-filter">
+      <button id="filter-btn" data-i18n="products_filters_btn">Filters</button>
+      <div class="filter-options" id="filter-menu">
+        {% for filter in product_filter %}
+        <div class="option">
+          <label>
+            <!-- مهم: value تبقى بالإنجليزي عشان الفلترة ما تخرب -->
+            <input type="checkbox" value="{{ filter | lower }}">
+            <span data-i18n="filter_{{ filter|lower|replace(' ', '_') }}">
+              {{ filter }}
+            </span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+<!------------------------------- AJAX Search Result ---------------------------->
+
+<section id="shop-results">
+  <div id="products-list" class="shop-list"></div>
+</section>
+<!----------------------------products cards-------------------------------->
+<div id="all-products" class="products-cards">
+  {% for product in products %}
+  <div class="products-card">
+    <div class="content-wrapper">
+      <a href="{{ url_for('product_page.product_page', product_id=product.product_id) }}">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description }}</p>
+
+        <div class="price-rating">
+          <p class="pric" id="price">${{ product.price }}</p>
+          <p class="rates"><i class="fa-solid fa-star"></i> 4.4</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="card-btn">
+      <button class="add" data-product-id="{{ product.product_id }}" data-i18n="btn_add_to_cart">
+        Add To Cart
+      </button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/search_product.js') }}"></script>
+{% endblock %}

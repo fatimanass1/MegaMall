@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop.name }} – MegaMall{% endblock %}
+
+{% block content %}
+
+<!-------------------------------------------------------------------->
+<section class="shop-view-page">
+    <div class="shop-details">
+        <img src="{{ shop.banr_url }}" alt="{{ shop.name }}" class="shop-img">
+
+        <div class="shop-texts">
+            <span class="discount-badge">{{ shop.badge }}</span>
+            <h1>{{ shop.name }}</h1>
+
+            <div class="info">
+                <p><i class="fa-solid fa-star"></i> 4.9</p>
+                <p><i class="fa-solid fa-location-dot"></i> {{ shop.address }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-----------------------------shop products------------------------------------>
+<section class="shop-products">
+
+    <div class="left-side">
+        <h3>
+          <span data-i18n="shop_about">About</span> {{ shop.name }}
+        </h3>
+
+        <p>{{ shop.description }}</p>
+
+        <!-------------------products side----------------------->
+        <div class="shop-products-cards">
+
+            {% for product in products %}
+            <div class="products-rict">
+                <div class="shop-products-card">
+
+                    <a href="{{ url_for('product_page.product_page', product_id=product.product_id) }}">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                        <h3>{{ product.name }}</h3>
+                        <p>{{ product.description | safe }}</p>
+
+                        <div class="price-rating">
+                            <p2>{{ product.price }}$</p2>
+                            <p3><i class="fa-solid fa-star"></i> 4.5</p3>
+                        </div>
+                    </a>
+
+                    <div class="card-btn">
+                        <button
+                          class="add"
+                          data-product-id="{{ product.product_id }}"
+                          data-i18n="btn_add_to_cart">Add To Cart
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!---------------- Right side -------------------------->
+    <div class="info-side">
+        <div class="shop-contact-info">
+            <h3 data-i18n="shop_contact_info_title">Contact Information</h3>
+
+            <div class="shop-info-item">
+                <p class="label">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span data-i18n="shop_contact_location">Location</span>
+                </p>
+                <p class="value">{{ shop.address }}</p>
+            </div>
+
+            <div class="shop-info-item">
+                <p class="label">
+                  <i class="fa-solid fa-phone"></i>
+                  <span data-i18n="shop_contact_phone">Phone</span>
+                </p>
+                <p class="value">07741523790</p>
+            </div>
+
+            <div class="shop-info-item">
+                <p class="label">
+                  <i class="fa-solid fa-envelope"></i>
+                  <span data-i18n="shop_contact_email">Email</span>
+                </p>
+                <p class="value">{{ shop.name }}@megamall.com</p>
+            </div>
+
+            <div class="shop-info-item">
+                <p class="label">
+                  <i class="fa-solid fa-clock"></i>
+                  <span data-i18n="shop_contact_hours">Hours</span>
+                </p>
+                <p class="value">10:00 AM - 9:00 PM</p>
+            </div>
+
+            <a href="/call#mall-map">
+                <button class="btn" data-i18n="shop_contact_get_directions">
+                    <i class="fa-solid fa-location-dot"></i> Get Directions
+                </button>
+            </a>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}

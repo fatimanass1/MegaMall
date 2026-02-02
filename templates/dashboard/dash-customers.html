@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Customers – MegaMall{% endblock %}
+
+{% block content %}
+
+<!------------------ Layout ---------------->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    {% set sidebar_items = [
+      {'url': 'dashboard.dashboard', 'icon': 'fa-solid fa-gauge', 'label': 'Overview', 'i18n': 'dash_sidebar_overview'},
+      {'url': 'dash_products.dash_products', 'icon': 'fa-solid fa-box-open', 'label': 'Products', 'i18n': 'dash_sidebar_products'},
+      {'url': 'dash_orders.dash_orders', 'icon': 'fa-solid fa-bag-shopping', 'label': 'Orders', 'i18n': 'dash_sidebar_orders'},
+      {'url': 'dash_reviews.dash_reviews', 'icon': 'fa-regular fa-star', 'label': 'Reviews', 'i18n': 'dash_sidebar_reviews'},
+      {'url': 'dash_customers.dash_customers', 'icon': 'fa-solid fa-users', 'label': 'Customers', 'i18n': 'dash_sidebar_customers', 'active': True},
+      {'url': 'dash_settings.dash_settings', 'icon': 'fa-solid fa-gear', 'label': 'Settings', 'i18n': 'dash_sidebar_settings'}
+    ] %}
+
+    <nav class="menu">
+      {% for item in sidebar_items %}
+      <a href="{{ url_for(item.url) }}" class="menu-item {% if item.active %}active{% endif %}">
+        <i class="{{ item.icon }}"></i>
+        <span data-i18n="{{ item.i18n }}">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+
+      <div class="menu-sep"></div>
+
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!--------- MAIN CONTENT ---------->
+  <main class="content">
+
+    <div class="page-header between">
+      <h2 data-i18n="dash_customers_title">Customers Management</h2>
+      <button class="add-btn" data-i18n="dash_customers_add_btn">
+        <i class="fa-solid fa-user-plus"></i> Add New Customer
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+      <select id="filterActivity">
+        <option value="all" selected data-i18n="dash_customers_filter_all">All Customers</option>
+        <option value="active" data-i18n="dash_customers_filter_active">Active</option>
+        <option value="inactive" data-i18n="dash_customers_filter_inactive">Inactive</option>
+      </select>
+
+      <input
+        type="text"
+        id="searchCustomer"
+        placeholder="Search by name or email..."
+        data-i18n-placeholder="dash_customers_search_placeholder"
+      >
+    </div>
+
+    <!-- CUSTOMERS TABLE -->
+    <section class="card table-card mg-top">
+      <div class="table-wrap">
+        <table class="mm-table">
+          <thead>
+            <tr>
+              <th data-i18n="dash_customers_th_name">Customer Name</th>
+              <th data-i18n="dash_customers_th_email">Email</th>
+              <th data-i18n="dash_customers_th_orders">Orders</th>
+              <th data-i18n="dash_customers_th_spent">Total Spent</th>
+              <th data-i18n="dash_customers_th_status">Status</th>
+              <th data-i18n="dash_customers_th_joined">Joined</th>
+              <th data-i18n="dash_customers_th_actions">Actions</th>
+            </tr>
+          </thead>
+
+          {% set customers = [
+            {'name': 'Sarah Ahmed', 'email': 'sarah.ahmed@example.com', 'orders': 5, 'spent': '$250', 'status': 'active', 'joined': '2025-08-12'},
+            {'name': 'Ali Hassan', 'email': 'ali.hassan@example.com', 'orders': 2, 'spent': '$75', 'status': 'inactive', 'joined': '2025-05-09'},
+            {'name': 'Noor Saad', 'email': 'noor.saad@example.com', 'orders': 8, 'spent': '$490', 'status': 'active', 'joined': '2025-02-20'}
+          ] %}
+
+          <tbody>
+            {% for c in customers %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.orders }}</td>
+              <td>{{ c.spent }}</td>
+              <td>
+                <span
+                  class="status {{ c.status }}"
+                  data-i18n="cust_status_{{ c.status }}"
+                >
+                  {{ c.status | capitalize }}
+                </span>
+              </td>
+              <td>{{ c.joined }}</td>
+              <td>
+                <button class="mini-btn view" title="View" data-i18n-title="dash_customers_btn_view">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                <button class="mini-btn delete" title="Delete" data-i18n-title="dash_customers_btn_delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // helper صغير للترجمة داخل JS
+  const currentLang = localStorage.getItem("lang") || "en";
+
+  function t(key, fallback = "") {
+    if (window.translations &&
+        window.translations[currentLang] &&
+        window.translations[currentLang][key]) {
+      return window.translations[currentLang][key];
+    }
+    if (window.translations &&
+        window.translations.en &&
+        window.translations.en[key]) {
+      return window.translations.en[key];
+    }
+    return fallback || key;
+  }
+
+  // Delete customer
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".delete")) {
+      const row = e.target.closest("tr");
+      const name = row.children[0].innerText;
+
+      // النص من الترجمة مع استبدال {name}
+      const template = t("dash_customers_confirm_delete", "Are you sure you want to delete {name}?");
+      const message = template.replace("{name}", name);
+
+      if (confirm(message)) {
+        row.remove();
+      }
+    }
+  });
+
+  // View customer details
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".view")) {
+      const row = e.target.closest("tr");
+      const name = row.children[0].innerText;
+      const email = row.children[1].innerText;
+
+      const template = t(
+        "dash_customers_view_info",
+        "👤 Customer: {name}\n📧 Email: {email}"
+      );
+
+      const message = template
+        .replace("{name}", name)
+        .replace("{email}", email);
+
+      alert(message);
+    }
+  });
+</script>
+{% endblock %}

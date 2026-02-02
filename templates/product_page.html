@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} – MegaMall{% endblock %}
+
+{% block content %}
+
+<!----------- PRODUCT SECTION -------------->
+
+<section class="product-container">
+
+    <!-- Left product image -->
+    <div class="product-image-box">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    </div>
+
+    <!-- Right product details -->
+    <div class="product-info">
+
+        <!-- Product Title -->
+        <h1 class="product-title">{{ product.name }}</h1>
+
+        <!-- Description -->
+        <p class="product-desc">
+            {{ product.description }}
+        </p>
+
+        <!-- Prices -->
+        <div class="price-box">
+            <span class="new-price">${{ product.price }}</span>
+            {% if product.old_price %}
+                <span class="old-price">${{ product.old_price }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Add to cart button -->
+        <div class="action-buttons">
+            <button
+              class="add"
+              data-product-id="{{ product.product_id }}"
+              data-i18n="btn_add_to_cart"
+            >
+              Add To Cart
+            </button>
+        </div>
+
+        <!-- Product Info -->
+        <div class="info-list">
+            <p>
+                <strong data-i18n="product_info_category_label">Category:</strong>
+                {{ product.category }}
+            </p>
+            <p>
+                <strong data-i18n="product_info_brand_label">Brand:</strong>
+                {{ product.shop_name }}
+            </p>
+
+            {% if product.size %}
+            <p>
+                <strong data-i18n="product_info_size_label">Size:</strong>
+                {{ product.size }}
+            </p>
+            {% endif %}
+
+            {% if product.color %}
+            <p>
+                <strong data-i18n="product_info_color_label">Color:</strong>
+                {{ product.color }}
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Share Section -->
+        <div class="share">
+            <span data-i18n="product_share_label">Share:</span>
+            <i class="fa-brands fa-facebook"></i>
+            <i class="fa-brands fa-instagram"></i>
+            <i class="fa-brands fa-whatsapp"></i>
+        </div>
+    </div>
+</section>
+
+<!------------ PRODUCT DESCRIPTION SECTION ----------->
+<section class="product-description">
+
+    <div class="desc-tabs">
+        <button class="tab-btn active" data-tab="description" data-i18n="product_tab_description">
+          Description
+        </button>
+        <button class="tab-btn" data-tab="details" data-i18n="product_tab_details">
+          Details
+        </button>
+        <button class="tab-btn" data-tab="shipping" data-i18n="product_tab_shipping">
+          Shipping
+        </button>
+    </div>
+
+    <div class="desc-content">
+
+        <!-- Description -->
+        <div class="tab-content active" id="description">
+            <p>
+                {{ product.description }}
+            </p>
+        </div>
+
+        <!-- Details -->
+        <div class="tab-content" id="details">
+            <ul>
+
+                {% if product.material %}
+                <li>
+                    <strong data-i18n="product_details_material_label">Material:</strong>
+                    {{ product.material }}
+                </li>
+                {% endif %}
+
+                {% if product.dimensions %}
+                <li>
+                    <strong data-i18n="product_details_dimensions_label">Dimensions:</strong>
+                    {{ product.dimensions }}
+                </li>
+                {% endif %}
+
+                {% if product.weight %}
+                <li>
+                    <strong data-i18n="product_details_weight_label">Weight:</strong>
+                    {{ product.weight }}
+                </li>
+                {% endif %}
+
+                {% if product.colors %}
+                <li>
+                    <strong data-i18n="product_details_colors_label">Colors:</strong>
+                    {{ product.colors }}
+                </li>
+                {% endif %}
+
+                {% if product.warranty %}
+                <li>
+                    <strong data-i18n="product_details_warranty_label">Warranty:</strong>
+                    {{ product.warranty }}
+                </li>
+                {% endif %}
+
+            </ul>
+        </div>
+
+        <!-- Shipping -->
+        <div class="tab-content" id="shipping">
+            <ul>
+
+                {% if product.shipping_time %}
+                <li>{{ product.shipping_time }}</li>
+                {% endif %}
+
+                {% if product.free_delivery %}
+                <li>{{ product.free_delivery }}</li>
+                {% endif %}
+
+                {% if product.return_policy %}
+                <li>{{ product.return_policy }}</li>
+                {% endif %}
+
+            </ul>
+        </div>
+
+    </div>
+</section>
+
+<!------------- RELATED PRODUCTS ----------->
+<section class="related-section">
+
+    <h2 data-i18n="product_related_title">Related Products</h2>
+
+    <div class="related-grid">
+
+        {% for item in related_products %}
+        <a class="related-card" href="{{ url_for('product_page.product_page', product_id=item.id) }}">
+            
+            {% if item.image_url %}
+            <img src="{{ item.image_url }}" alt="{{ item.name }}">
+            {% else %}
+            <img src="{{ url_for('static', filename='images/no-image.png') }}" alt="No image">
+            {% endif %}
+
+            <h3>{{ item.name }}</h3>
+
+            <p class="related-price">${{ item.price }}</p>
+
+        </a>
+        {% endfor %}
+
+        {% if related_products|length == 0 %}
+            <p class="no-related" data-i18n="product_related_empty">
+              No related products available.
+            </p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+{% endblock %}

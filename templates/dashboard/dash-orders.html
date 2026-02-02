@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Orders – MegaMall{% endblock %}
+
+{% block content %}
+
+<!---------- Layout ----------->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    {% set sidebar_items = [
+      {'url': 'dashboard.dashboard', 'icon': 'fa-solid fa-gauge', 'label': 'Overview', 'i18n': 'dash_sidebar_overview'},
+      {'url': 'dash_products.dash_products', 'icon': 'fa-solid fa-box-open', 'label': 'Products', 'i18n': 'dash_sidebar_products'},
+      {'url': 'dash_orders.dash_orders', 'icon': 'fa-solid fa-bag-shopping', 'label': 'Orders', 'i18n': 'dash_sidebar_orders', 'active': True},
+      {'url': 'dash_reviews.dash_reviews', 'icon': 'fa-regular fa-star', 'label': 'Reviews', 'i18n': 'dash_sidebar_reviews'},
+      {'url': 'dash_customers.dash_customers', 'icon': 'fa-solid fa-users', 'label': 'Customers', 'i18n': 'dash_sidebar_customers'},
+      {'url': 'dash_settings.dash_settings', 'icon': 'fa-solid fa-gear', 'label': 'Settings', 'i18n': 'dash_sidebar_settings'}
+    ] %}
+
+    <nav class="menu">
+      {% for item in sidebar_items %}
+      <a href="{{ url_for(item.url) }}" class="menu-item {% if item.active %}active{% endif %}">
+        <i class="{{ item.icon }}"></i>
+        <span data-i18n="{{ item.i18n }}">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+
+      <div class="menu-sep"></div>
+
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+
+  <!------------ MAIN CONTENT -------------->
+  <main class="content">
+
+    <div class="page-header between">
+      <h2 data-i18n="dash_orders_title">Orders Management</h2>
+      <button class="add-btn" data-i18n="dash_orders_add_btn">
+        <i class="fa-solid fa-plus"></i> New Order
+      </button>
+    </div>
+
+    <!-- FILTERS -->
+    {% set order_filters = {
+      'status': {
+        'id': 'filterStatus',
+        'options': [
+          {'value': 'all', 'label': 'All Status', 'selected': True, 'i18n': 'orders_filter_status_all'},
+          {'value': 'pending', 'label': 'Pending', 'i18n': 'orders_filter_status_pending'},
+          {'value': 'shipped', 'label': 'Shipped', 'i18n': 'orders_filter_status_shipped'},
+          {'value': 'delivered', 'label': 'Delivered', 'i18n': 'orders_filter_status_delivered'},
+          {'value': 'cancelled', 'label': 'Cancelled', 'i18n': 'orders_filter_status_cancelled'}
+        ]
+      },
+      'period': {
+        'id': 'filterPeriod',
+        'options': [
+          {'value': '7', 'label': 'Last 7 days', 'i18n': 'orders_filter_period_7'},
+          {'value': '30', 'label': 'Last 30 days', 'selected': True, 'i18n': 'orders_filter_period_30'},
+          {'value': '90', 'label': 'Last 90 days', 'i18n': 'orders_filter_period_90'}
+        ]
+      }
+    } %}
+
+    <div class="filters-bar">
+
+      <!-- Status Filter -->
+      <select id="{{ order_filters.status.id }}">
+        {% for option in order_filters.status.options %}
+        <option
+          value="{{ option.value }}"
+          {% if option.selected %}selected{% endif %}
+          data-i18n="{{ option.i18n }}"
+        >
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <!-- Period Filter -->
+      <select id="{{ order_filters.period.id }}">
+        {% for option in order_filters.period.options %}
+        <option
+          value="{{ option.value }}"
+          {% if option.selected %}selected{% endif %}
+          data-i18n="{{ option.i18n }}"
+        >
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input
+        type="text"
+        id="searchOrder"
+        placeholder="Search by ID or Customer..."
+        data-i18n-placeholder="orders_search_placeholder"
+      >
+    </div>
+
+
+    <!--------- ORDERS TABLE ------------>
+    <section class="card table-card mg-top">
+      <div class="table-wrap">
+        <table class="mm-table">
+          <thead>
+            <tr>
+              <th data-i18n="orders_th_id">Order ID</th>
+              <th data-i18n="orders_th_customer">Customer</th>
+              <th data-i18n="orders_th_products">Product(s)</th>
+              <th data-i18n="orders_th_date">Date</th>
+              <th data-i18n="orders_th_total">Total</th>
+              <th data-i18n="orders_th_status">Status</th>
+              <th data-i18n="orders_th_actions">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td>{{ order.id }}</td>
+              <td>{{ order.customer }}</td>
+              <td>{{ order.products }}</td>
+              <td>{{ order.date }}</td>
+              <td>{{ order.total }}</td>
+
+              <td>
+                <span
+                  class="status processing"
+                  data-i18n="order_status_{{ order.status|lower }}"
+                >
+                  {{ order.status | capitalize }}
+                </span>
+              </td>
+
+              <td>
+                <button
+                  class="mini-btn view"
+                  title="View"
+                  data-i18n-title="dash_orders_btn_view_title"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                <button
+                  class="mini-btn delete"
+                  title="Delete"
+                  data-i18n-title="dash_orders_btn_delete_title"
+                >
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  // نفس المساعد اللي استخدمناه في صفحة العملاء
+  const currentLang = localStorage.getItem("lang") || "en";
+
+  function t(key, fallback = "") {
+    if (window.translations &&
+        window.translations[currentLang] &&
+        window.translations[currentLang][key]) {
+      return window.translations[currentLang][key];
+    }
+    if (window.translations &&
+        window.translations.en &&
+        window.translations.en[key]) {
+      return window.translations.en[key];
+    }
+    return fallback || key;
+  }
+
+  // Delete order
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".delete")) {
+      const row = e.target.closest("tr");
+      const id = row.children[0].innerText;
+
+      const tpl = t("dash_orders_confirm_delete", "Delete order {id}?");
+      const msg = tpl.replace("{id}", id);
+
+      if (confirm(msg)) row.remove();
+    }
+  });
+
+  // View order popup
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".view")) {
+      const row = e.target.closest("tr");
+      const id = row.children[0].innerText;
+
+      const tpl = t("dash_orders_view_info", "📦 Viewing details for order {id}");
+      const msg = tpl.replace("{id}", id);
+
+      alert(msg);
+    }
+  });
+</script>
+{% endblock %}

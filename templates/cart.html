@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}MegaMall{% endblock %}
+
+{% block content %}
+
+<!-- Cart Section -->
+<section class="cart-page">
+    <h2 data-i18n="cart_title">Shopping Cart</h2>
+
+    <div class="cart-layout">
+
+        <!-- Left: items -->
+        <div class="cart-items" id="cart-items">
+            <h3 data-i18n="cart_my_cart">My Cart</h3>
+
+            {% for item in cart_items %}
+            <div class="cart-item">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                <div class="item-info">
+                    <h4>{{ item.name }}</h4>
+                    <p>${{ '%.2f' % item.price }}</p>
+
+                    <div class="quantity">
+                        <form method="POST" action="/cart/minus/{{ item.product_id }}">
+                            <input type="number" name="quantity" value="1" min="1">
+                            <button class="qty-btn">-</button>
+                        </form>
+
+                        <form method="POST" action="/cart/plus/{{ item.product_id }}">
+                            <input type="number" name="quantity" value="1" min="1">
+                            <button class="qty-btn">+</button>
+                        </form>
+
+                        <span>{{ item.quantity }}</span>
+                    </div>
+                </div>
+                <p class="item-total">${{ '%.2f' % (item.price * item.quantity) }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Right: summary -->
+        <div class="summary">
+            <h3 data-i18n="cart_order_title">Your Order</h3>
+
+            <div class="summary-item">
+                <p data-i18n="cart_subtotal">Subtotal</p>
+                <p id="subtotal">${{ '%.2f' % subtotal }}</p>
+            </div>
+
+            <div class="summary-item delivery-section">
+                <p data-i18n="cart_delivery_method">Delivery Method</p>
+                <div class="delivery-options">
+
+                    {% set delivery_options = [
+                        {'label_key': 'cart_delivery_option_delivery', 'label': 'Delivery (5.000)', 'value': 5.00, 'checked': True},
+                        {'label_key': 'cart_delivery_option_pickup', 'label': 'Pick Up (Free)', 'value': 0, 'checked': False}
+                    ] %}
+
+                    {% for option in delivery_options %}
+                    <label class="radio-option">
+                        <input
+                          type="radio"
+                          name="delivery"
+                          value="{{ option.value }}"
+                          {% if option.checked %}checked{% endif %}
+                        >
+                        <span class="custom-radio"></span>
+                        <span data-i18n="{{ option.label_key }}">{{ option.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="summary-item coupon">
+                <input
+                  type="text"
+                  placeholder="Coupon code"
+                  data-i18n-placeholder="cart_coupon_placeholder"
+                >
+                <button data-i18n="cart_coupon_apply">Apply</button>
+            </div>
+
+            <hr>
+
+            <div class="summary-item total">
+                <p data-i18n="cart_total_payable">Total Payable</p>
+                <p id="total">$--.--</p>
+            </div>
+
+            <button class="checkout" data-i18n="cart_checkout_btn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="checkout-modal">
+        <div class="checkout-content">
+            <span class="close-btn">&times;</span>
+            <h2 data-i18n="cart_checkout_title">Checkout</h2>
+
+            <form class="checkout-form" method="POST" action="{{ url_for('orders.confirm_order') }}">
+
+                <div class="form-group">
+                    <label data-i18n="cart_full_name_label">Full Name</label>
+                    <input
+                      type="text"
+                      name="full_name"
+                      placeholder="Enter your name"
+                      required
+                      data-i18n-placeholder="cart_full_name_placeholder"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="cart_phone_label">Phone Number</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="077XXXXXXX"
+                      required
+                      data-i18n-placeholder="cart_phone_placeholder"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="cart_address_label">Address</label>
+                    <textarea
+                      name="address"
+                      placeholder="Enter your full address"
+                      required
+                      data-i18n-placeholder="cart_address_placeholder"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="cart_payment_label">Payment Method</label>
+                    <select name="payment_method" required>
+                        <option
+                          value=""
+                          disabled
+                          selected
+                          data-i18n="cart_payment_select_option"
+                        >
+                          Select a method
+                        </option>
+                        <option value="Cash on Delivery" data-i18n="cart_payment_cash">
+                          Cash on Delivery
+                        </option>
+                        <option value="Credit Card" data-i18n="cart_payment_card">
+                          Credit Card
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="confirm-btn" data-i18n="cart_confirm_btn">
+                  Confirm Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+
+{% if order %}
+<div id="successModal" class="success-modal show">
+    <div class="success-content">
+        <h2 data-i18n="cart_success_title">Order Confirmed 🎉</h2>
+
+        <p class="msg-text">
+            <span data-i18n="cart_success_msg_prefix">Thank you</span>
+            {{ order.username }}
+            <span data-i18n-html="cart_success_msg_mid">
+              for shopping with MegaMall!<br>Your order
+            </span>
+            <strong>#{{ order.order_id }}</strong>
+            <span data-i18n="cart_success_msg_suffix">
+              has been successfully placed and will be delivered within 2 days.
+            </span>
+        </p>
+
+        <p class="order-total">
+            <strong data-i18n="cart_success_total_label">Total Paid:</strong>
+            <span id="successTotal">{{ order.total_amount }}$</span>
+        </p>
+
+        <button class="close-success" data-i18n="cart_success_ok">OK</button>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+
+<script>
+    const modal = document.getElementById("checkoutModal");
+    const checkoutBtn = document.querySelector(".checkout");
+    const closeBtn = document.querySelector(".close-btn");
+
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener("click", () => {
+          modal.style.display = "flex";
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+          modal.style.display = "none";
+      });
+    }
+
+    window.addEventListener("click", (e) => {
+        if (e.target === modal) modal.style.display = "none";
+    });
+</script>
+{% endblock %}

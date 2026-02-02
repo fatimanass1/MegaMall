@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Reviews – Dashboard{% endblock %}
+
+{% block content %}
+
+<!--------------------- Layout ----------------->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    {% set sidebar_menu = [
+      {'url': 'dashboard.dashboard', 'icon': 'fa-solid fa-gauge', 'label': 'Overview', 'i18n': 'dash_sidebar_overview'},
+      {'url': 'dash_products.dash_products', 'icon': 'fa-solid fa-box-open', 'label': 'Products', 'i18n': 'dash_sidebar_products'},
+      {'url': 'dash_orders.dash_orders', 'icon': 'fa-solid fa-bag-shopping', 'label': 'Orders', 'i18n': 'dash_sidebar_orders'},
+      {'url': 'dash_reviews.dash_reviews', 'icon': 'fa-regular fa-star', 'label': 'Reviews', 'i18n': 'dash_sidebar_reviews', 'active': True},
+      {'url': 'dash_customers.dash_customers', 'icon': 'fa-solid fa-users', 'label': 'Customers', 'i18n': 'dash_sidebar_customers'},
+      {'url': 'dash_settings.dash_settings', 'icon': 'fa-solid fa-gear', 'label': 'Settings', 'i18n': 'dash_sidebar_settings'}
+    ] %}
+
+    <nav class="menu">
+      {% for item in sidebar_menu %}
+      <a href="{{ url_for(item.url) }}" class="menu-item {% if item.active %}active{% endif %}">
+        <i class="{{ item.icon }}"></i>
+        <span data-i18n="{{ item.i18n }}">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+      <div class="menu-sep"></div>
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!---------- MAIN CONTENT ---------->
+  <main class="content">
+
+    <div class="page-header between">
+      <h2 data-i18n="dash_reviews_title">Customer Reviews</h2>
+      <button class="add-btn" data-i18n="dash_reviews_filter_btn">
+        <i class="fa-solid fa-filter"></i> Filter Reviews
+      </button>
+    </div>
+
+    <!-- Filters -->
+    {% set filters = {
+      'stars': {
+        'id': 'filterStars',
+        'options': [
+          {'value': 'all', 'label': 'All Ratings', 'selected': True, 'i18n': 'rev_filter_stars_all'},
+          {'value': '5', 'label': '5 Stars', 'i18n': 'rev_filter_stars_5'},
+          {'value': '4', 'label': '4 Stars', 'i18n': 'rev_filter_stars_4'},
+          {'value': '3', 'label': '3 Stars', 'i18n': 'rev_filter_stars_3'},
+          {'value': '2', 'label': '2 Stars', 'i18n': 'rev_filter_stars_2'},
+          {'value': '1', 'label': '1 Star', 'i18n': 'rev_filter_stars_1'}
+        ]
+      },
+      'status': {
+        'id': 'filterStatus',
+        'options': [
+          {'value': 'all', 'label': 'All Status', 'selected': True, 'i18n': 'rev_filter_status_all'},
+          {'value': 'approved', 'label': 'Approved', 'i18n': 'rev_filter_status_approved'},
+          {'value': 'pending', 'label': 'Pending', 'i18n': 'rev_filter_status_pending'},
+          {'value': 'hidden', 'label': 'Hidden', 'i18n': 'rev_filter_status_hidden'}
+        ]
+      }
+    } %}
+
+    <div class="filters-bar">
+      <select id="{{ filters.stars.id }}">
+        {% for opt in filters.stars.options %}
+        <option
+          value="{{ opt.value }}"
+          {% if opt.selected %}selected{% endif %}
+          data-i18n="{{ opt.i18n }}"
+        >
+          {{ opt.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <select id="{{ filters.status.id }}">
+        {% for opt in filters.status.options %}
+        <option
+          value="{{ opt.value }}"
+          {% if opt.selected %}selected{% endif %}
+          data-i18n="{{ opt.i18n }}"
+        >
+          {{ opt.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input
+        type="text"
+        id="searchReview"
+        placeholder="Search by product or customer..."
+        data-i18n-placeholder="rev_search_placeholder"
+      >
+    </div>
+
+    <!------ REVIEWS TABLE -------->
+    <section class="card table-card mg-top">
+      <div class="table-wrap">
+        <table class="mm-table">
+          <thead>
+            <tr>
+              <th data-i18n="dash_reviews_th_customer">Customer</th>
+              <th data-i18n="dash_reviews_th_product">Product</th>
+              <th data-i18n="dash_reviews_th_rating">Rating</th>
+              <th data-i18n="dash_reviews_th_comment">Comment</th>
+              <th data-i18n="dash_reviews_th_date">Date</th>
+              <th data-i18n="dash_reviews_th_status">Status</th>
+              <th data-i18n="dash_reviews_th_actions">Actions</th>
+            </tr>
+          </thead>
+
+          {% set reviews = [
+            {
+              'customer': 'Sarah Ahmed',
+              'product': 'Leather Handbag',
+              'rating': '★★★★★',
+              'comment': 'Excellent quality and fast delivery!',
+              'date': '2025-11-01',
+              'status': 'approved'
+            },
+            {
+              'customer': 'Ali Hassan',
+              'product': 'Men’s Classic T-Shirt',
+              'rating': '★★★★☆',
+              'comment': 'Nice fit but took long to arrive.',
+              'date': '2025-10-29',
+              'status': 'pending'
+            },
+            {
+              'customer': 'Noor Saad',
+              'product': 'Matte Lipstick',
+              'rating': '★★★☆☆',
+              'comment': 'Color is different from photo.',
+              'date': '2025-10-20',
+              'status': 'hidden'
+            }
+          ] %}
+
+          <tbody>
+            {% for review in reviews %}
+            <tr>
+              <td>{{ review.customer }}</td>
+              <td>{{ review.product }}</td>
+              <td><span class="stars">{{ review.rating }}</span></td>
+              <td>{{ review.comment }}</td>
+              <td>{{ review.date }}</td>
+              <td>
+                {% if review.status == 'approved' %}
+                  <span class="status approved" data-i18n="rev_status_approved">Approved</span>
+                {% elif review.status == 'pending' %}
+                  <span class="status pending" data-i18n="rev_status_pending">Pending</span>
+                {% elif review.status == 'hidden' %}
+                  <span class="status hidden" data-i18n="rev_status_hidden">Hidden</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if review.status == 'approved' %}
+                <button
+                  class="mini-btn hide"
+                  title="Hide"
+                  data-i18n-title="rev_btn_hide_title"
+                >
+                  <i class="fa-solid fa-eye-slash"></i>
+                </button>
+
+                {% elif review.status == 'pending' %}
+                <button
+                  class="mini-btn approve"
+                  title="Approve"
+                  data-i18n-title="rev_btn_approve_title"
+                >
+                  <i class="fa-solid fa-check"></i>
+                </button>
+
+                {% elif review.status == 'hidden' %}
+                <button
+                  class="mini-btn show"
+                  title="Show"
+                  data-i18n-title="rev_btn_show_title"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                {% endif %}
+
+                <button
+                  class="mini-btn delete"
+                  title="Delete"
+                  data-i18n-title="rev_btn_delete_title"
+                >
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // helper بسيط للترجمة داخل الجافاسكربت
+  const t = (key) => {
+    if (window.translations && window.currentLang && window.translations[window.currentLang]) {
+      return window.translations[window.currentLang][key] || key;
+    }
+    return key;
+  };
+
+  // حذف التعليق
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".delete")) {
+      const row = e.target.closest("tr");
+      const customer = row.children[0].innerText;
+
+      const msg = t("rev_confirm_delete").replace("{customer}", customer);
+
+      if (confirm(msg)) {
+        row.remove();
+      }
+    }
+  });
+
+  // إخفاء / إظهار / الموافقة على التعليق
+  document.addEventListener("click", (e) => {
+    const row = e.target.closest("tr");
+    if (!row) return;
+    const cell = row.children[5];
+
+    if (e.target.closest(".hide")) {
+      cell.innerHTML =
+        '<span class="status hidden" data-i18n="rev_status_hidden">' +
+        t("rev_status_hidden") +
+        "</span>";
+    } 
+    else if (e.target.closest(".show")) {
+      cell.innerHTML =
+        '<span class="status approved" data-i18n="rev_status_approved">' +
+        t("rev_status_approved") +
+        "</span>";
+    }
+    else if (e.target.closest(".approve")) {
+      cell.innerHTML =
+        '<span class="status approved" data-i18n="rev_status_approved">' +
+        t("rev_status_approved") +
+        "</span>";
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+-- USERS
+CREATE TABLE users (
+  user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-----------------------------------------------------
+
+-- SHOPS
+CREATE TABLE shops (
+  shop_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT,
+  badge TEXT,
+  address TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (owner_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- SHOP IMAGES (multiple images per shop)
+CREATE TABLE shop_images (
+  image_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id INTEGER NOT NULL,
+  image_url TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (shop_id) REFERENCES shops(shop_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- PRODUCTS
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT,
+  price REAL NOT NULL,
+  stock INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (shop_id) REFERENCES shops(shop_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- PRODUCT IMAGES (multiple images per product)
+CREATE TABLE product_images (
+  image_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL,
+  image_url TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- SHOP REVIEWS 
+CREATE TABLE shop_reviews (
+  review_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  rating INTEGER CHECK(rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  -- A user can only leave one review per shop
+  UNIQUE (shop_id, user_id),
+  FOREIGN KEY (shop_id) REFERENCES shops(shop_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- FAVORITE SHOPS
+CREATE TABLE favorite_shops (
+  user_id INTEGER NOT NULL,
+  shop_id INTEGER NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, shop_id),
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  FOREIGN KEY (shop_id) REFERENCES shops(shop_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- CARTS
+CREATE TABLE carts (
+  cart_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- CART ITEMS 
+CREATE TABLE cart_items (
+  cart_item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cart_id INTEGER NOT NULL,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  -- Ensures a product appears only once per cart; quantity is updated instead of adding a new row
+  UNIQUE (cart_id, product_id),
+  FOREIGN KEY (cart_id) REFERENCES carts(cart_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+);
+
+-----------------------------------------------------
+
+-- ORDERS 
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER, -- Removed NOT NULL
+  total_amount REAL NOT NULL,
+  status TEXT DEFAULT 'Pending',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  -- ON DELETE SET NULL preserves the order history if the user deletes their account
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
+);
+
+-----------------------------------------------------
+
+-- ORDER ITEMS
+CREATE TABLE order_items (
+  order_item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL,
+  price REAL NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE
+);
+
+---------------------------------------------------------
+-- OFFERS TABLE
+CREATE TABLE IF NOT EXISTS offers (
+    offer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    discount_percent REAL,
+    start_date TEXT DEFAULT (datetime('now')),
+    end_date TEXT,
+    badge TEXT,
+    active INTEGER DEFAULT 1,
+    FOREIGN KEY (shop_id) REFERENCES shops(shop_id)
+);

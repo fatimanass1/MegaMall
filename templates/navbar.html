@@ -1,0 +1,124 @@
+<!---------------------------Navbar--------------------------->
+<nav class="navbar">
+  <div class="logo">
+    <i class="fa-solid fa-bag-shopping"></i>
+    <span class="logo-name">MegaMall</span>
+  </div>
+
+  <ul class="nav-links">
+    <li>
+      <a href="{{ url_for('home.home') }}" data-i18n="nav_home">Home</a>
+    </li>
+    <li>
+      <a href="{{ url_for('products.products') }}" data-i18n="nav_products">Products</a>
+    </li>
+    <li>
+  <a href="{{ url_for('home.home') }}#category-section" data-i18n="nav_categories">
+    Categories
+  </a>
+</li>
+ <!-- if categories page is added edit the url -->
+    <li>
+      <a href="{{ url_for('shops.shops') }}" data-i18n="nav_shops">Shops</a>
+    </li>
+    <li>
+      <a href="{{ url_for('offers.offers') }}" data-i18n="nav_offers">Offers</a>
+    </li>
+  </ul>
+
+  <div class="search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input
+      type="text"
+      id="navbarSearch"
+      placeholder="Discover amazing products today…"
+      data-i18n-placeholder="nav_search_placeholder"
+    >
+    <button
+            id="navbarSearchBtn"
+            class="search-btn"
+            data-i18n="shops_search_btn"
+        >
+            Search
+    </button>
+
+  </div>
+
+    <div class="icons">
+    {#  يظهر فقط إذا المستخدم مسجل دخول #}
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('cart.cart') }}">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </a>
+    {% endif %}
+
+    <!-- زر تبديل النهاري/الليلي -->
+    <i id="themeToggle" class="fa-solid fa-moon" style="cursor: pointer;"></i>
+
+    <!-- زر اللغة -->
+    <button id="langToggle" class="lang-btn" data-i18n="nav_lang_btn">ع</button>
+
+    {% if session.get('user_id') %}
+      
+      <div class="user-menu">
+        <button class="user-avatar" id="userAvatarBtn" aria-label="User menu">
+
+          <img 
+            src="{{ url_for('static', filename='images/avatar.png') }}" 
+            alt="User avatar"
+          >
+        </button>
+
+        <div class="user-dropdown" id="userDropdown">
+          <p class="user-name">
+            {{ session.get('username', 'User') }}
+          </p>
+
+          <a href="{{ url_for('auth_bp.profile') }}" class="dropdown-item">
+            <i class="fa-regular fa-user"></i>
+            <span>Profile</span>
+          </a>
+
+          {% if session.get('role') == 'admin' %}
+            <a href="/dashboard" class="dropdown-item">
+              <i class="fa-solid fa-gauge"></i>
+              <span>Go to dashboard</span>
+            </a>
+          {% endif %}
+
+          <a href="{{ url_for('auth_bp.logout') }}" class="dropdown-item">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Log Out</span>
+          </a>
+        </div>
+      </div>
+
+    {% else %}
+      <a href="{{ url_for('auth_bp.auth') }}">
+        <button class="call-us" data-i18n="nav_login_btn">Log In</button>
+      </a>
+    {% endif %}
+  </div>
+</nav>
+
+
+</nav>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const avatarBtn = document.getElementById("userAvatarBtn");
+  const dropdown = document.getElementById("userDropdown");
+
+  if (avatarBtn && dropdown) {
+    avatarBtn.addEventListener("click", function (e) {
+      e.stopPropagation(); 
+      dropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click", function () {
+      dropdown.classList.remove("show");
+    });
+  }
+});
+
+</script>
+<script src="{{ url_for('static', filename='js/search_navbar.js') }}"></script>

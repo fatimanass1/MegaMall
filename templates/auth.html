@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}MegaMall{% endblock %}
+
+{% block content %}
+
+<!---------------------------register----------------------------->
+<div class="sign-ric" id="sign-ric">
+  <div class="container">
+
+    <!-- Sign In -->
+    <div class="left-section sign-in">
+      <h5>
+        <i class="fa-solid fa-bag-shopping"></i> MegaMall
+      </h5>
+
+      <h2 data-i18n="auth_signin_title">Sign In to MegaMall</h2>
+
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-google"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+      </div>
+
+      <p2 data-i18n="auth_signin_or">or use your email account.</p2>
+
+      <div class="input-box">
+        <div>
+          <i class="fa-regular fa-envelope"></i>
+          <input
+            type="text"
+            id="emailInputLogin"
+            placeholder="Email"
+            data-i18n-placeholder="auth_email_placeholder"
+          >
+        </div>
+
+        <div>
+          <i class="fa-solid fa-lock"></i>
+          <input
+            type="password"
+            id="passwordInputLogin"
+            placeholder="Password"
+            data-i18n-placeholder="auth_password_placeholder"
+          >
+        </div>
+      </div>
+
+      <a href="#">
+        <p3 data-i18n="auth_forgot">forgot your password?</p3>
+      </a>
+
+      <form>
+        <p id="errorMessageSignIn"></p>
+        <button class="sign-btn" id="signInButton" data-i18n="auth_signin_btn">
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <!-- Sign Up section -->
+    <div class="left-section sign-up">
+      <h5>
+        <i class="fa-solid fa-bag-shopping"></i> MegaMall
+      </h5>
+
+      <h2 data-i18n="auth_signup_title">CREATE ACCOUNT</h2>
+
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-google"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+      </div>
+
+      <p2 data-i18n="auth_signup_or">or use your email for registration.</p2>
+
+      <div class="input-box">
+        <div>
+          <i class="fa-regular fa-user"></i>
+          <input
+            type="text"
+            id="usernameInputSignup"
+            placeholder="Name"
+            data-i18n-placeholder="auth_name_placeholder"
+          >
+        </div>
+
+        <div>
+          <i class="fa-regular fa-envelope"></i>
+          <input
+            type="text"
+            id="emailInputSignup"
+            placeholder="Email"
+            data-i18n-placeholder="auth_email_placeholder"
+          >
+        </div>
+
+        <div>
+          <i class="fa-solid fa-lock"></i>
+          <input
+            type="password"
+            id="passwordInputSignup"
+            placeholder="Password"
+            data-i18n-placeholder="auth_password_placeholder"
+          >
+        </div>
+      </div>
+
+      <form>
+        <p id="errorMessageSignUp"></p>
+        <button class="sign-btn" id="signUpButton" data-i18n="auth_signup_btn">
+          Sign Up
+        </button>
+      </form>
+    </div>
+
+    <!-- purple overlay -->
+    <div class="right-section" id="right-section">
+      <div class="overlay">
+
+        <div class="overlay-panel overlay-left">
+          <h1 data-i18n="auth_overlay_left_title">Welcome Back!</h1>
+          <p data-i18n="auth_overlay_left_text">
+            To keep connected with us please login with your personal info
+          </p>
+          <button class="register" id="signInBtn" data-i18n="auth_signin_btn">
+            Sign In
+          </button>
+        </div>
+
+        <div class="overlay-panel overlay-right">
+          <h1 data-i18n="auth_overlay_right_title">Hello, Friend!</h1>
+          <p data-i18n="auth_overlay_right_text">
+            Don't have an account? Enter your personal details and start journey with us!
+          </p>
+          <button class="register" id="signUpBtn" data-i18n="auth_register_btn">
+            Register
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

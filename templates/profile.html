@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Profile – MegaMall{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+  <div class="profile-card">
+    <!-- ====== Header ====== -->
+    <div class="profile-header">
+      <div class="profile-avatar-big">
+        <i class="fa-solid fa-circle-user"></i>
+      </div>
+
+      <div class="profile-info">
+        <h2>{{ user['username'] }}</h2>
+        <p>{{ user['email'] }}</p>
+
+        <span class="role-badge">
+          {{ user['role']|capitalize }}
+        </span>
+
+        <p class="profile-tagline">
+          Welcome back to MegaMall! Manage your orders and account settings.
+        </p>
+      </div>
+    </div>
+
+    <!-- ====== Summary (أعلى الصفحة) ====== -->
+    <div class="profile-summary">
+      <div class="summary-card">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <div>
+          <p class="summary-label">Total orders</p>
+          <p class="summary-value">
+            {% if orders_count is defined %}
+              {{ orders_count }}
+            {% else %}
+              0
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+          <p class="summary-label">Last login</p>
+          <p class="summary-value small">
+            {% if last_login is defined and last_login %}
+              {{ last_login }}
+            {% else %}
+              —
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <i class="fa-solid fa-location-dot"></i>
+        <div>
+          <p class="summary-label">Default address</p>
+          <p class="summary-value small">
+            {% if default_address is defined and default_address %}
+              {{ default_address }}
+            {% else %}
+              Not set yet
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== My Orders ====== -->
+    <div class="profile-section orders-section">
+      <div class="section-header">
+        <h3>My Orders</h3>
+      </div>
+
+      {% if orders is defined and orders %}
+        <div class="orders-list">
+          {% for order in orders %}
+            <div class="order-card">
+              <div class="order-main">
+                <p class="order-id">Order #{{ order.id }}</p>
+                <p class="order-date">{{ order.date }}</p>
+              </div>
+              <div class="order-meta">
+                <span class="order-status {{ order.status|lower }}">
+                  {{ order.status }}
+                </span>
+                <span class="order-total">{{ order.total }} IQD</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="no-orders-text">
+          You haven’t placed any orders yet. Start shopping and your orders will appear here.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- ====== Personal Info ====== -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h3>Personal Info</h3>
+        <!-- زر شكلي للتصميم فقط حالياً -->
+        <button class="section-action-btn" type="button">Edit</button>
+      </div>
+
+      <ul class="profile-list">
+        <li>
+          <span>Username:</span>
+          <span>{{ user['username'] }}</span>
+        </li>
+        <li>
+          <span>Email:</span>
+          <span>{{ user['email'] }}</span>
+        </li>
+        <li>
+          <span>Role:</span>
+          <span>{{ user['role'] }}</span>
+        </li>
+        <li>
+          <span>Phone:</span>
+          <span>
+            {% if phone is defined and phone %}
+              {{ phone }}
+            {% else %}
+              Not set
+            {% endif %}
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ====== Security & Login ====== -->
+    <div class="profile-section">
+      <div class="section-header">
+        <h3>Security &amp; Login</h3>
+      </div>
+
+      <ul class="profile-list">
+        <li>
+          <span>Login email:</span>
+          <span>{{ user['email'] }}</span>
+        </li>
+        <li>
+          <span>Password:</span>
+          <span>********</span>
+        </li>
+        <li>
+          <span>Last login:</span>
+          <span>
+            {% if last_login is defined and last_login %}
+              {{ last_login }}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </li>
+      </ul>
+
+      <div class="security-actions">
+       <button class="profile-btn" type="button">
+  Change password
+</button>
+
+<button class="profile-btn subtle" type="button">
+  Logout from all devices
+</button>
+
+      </div>
+    </div>
+
+    <!-- ====== Actions أسفل الصفحة ====== -->
+    <div class="profile-actions">
+      <a href="{{ url_for('home.home') }}" class="btn-primary">
+        Continue shopping
+      </a>
+
+      {% if user['role'] == 'admin' %}
+        <a href="/dashboard" class="btn-outline">
+          Go to dashboard
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

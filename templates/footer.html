@@ -1,0 +1,55 @@
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-about">
+            <h2>MegaMall</h2>
+            <p data-i18n-html="footer_about_text">
+                Your ultimate shopping destination with<br>world-class brands, dining, and<br> entertainment all under
+                one roof.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3 data-i18n="footer_quick_links">Quick Links</h3>
+            <ul>
+                <li>
+                    <a href="{{ url_for('offers.offers') }}" data-i18n="footer_link_offers">Offers</a>
+                </li>
+                <li>
+                    <a href="/call#mall-map" data-i18n="footer_link_map">Mall Map</a>
+                </li> 
+                <li>
+                    <a href="{{ url_for('products.products') }}" data-i18n="footer_link_products">Products</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="footer-service">
+            <h3 data-i18n="footer_customer_service">Customer Service</h3>
+            <ul>
+                <li>
+                    <a href="{{ url_for('call.call') }}" data-i18n="footer_link_contact">Contact Us</a>
+                </li>
+                <li>
+                    <a href="" data-i18n="footer_link_support">Support</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="footer-contact">
+            <h3 data-i18n="footer_contact_title">Contact Info</h3>
+            <p>
+                📍 <span data-i18n="footer_contact_address">Al-Karadah, City Center</span>
+            </p>
+            <p>
+                📞 <span data-i18n="footer_contact_phone">07751849634</span>
+            </p>
+            <p>
+                ✉️ <span data-i18n="footer_contact_email">info@megamall.com</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p data-i18n="footer_bottom">© 2025 MegaMall. All Rights Reserved.</p>
+    </div>
+</footer>

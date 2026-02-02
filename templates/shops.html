@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Shops – MegaMall{% endblock %}
+
+{% block content %}
+
+<!-----------------------------search section---------------------------------->
+<section class="shop-search">
+    <h1 data-i18n-html="shops_title">
+        Shop <span>Directory</span>
+    </h1>
+
+    <p data-i18n-html="shops_subtitle">
+        Discover over 300 stores offering the best in fashion, electronics, dining,<br>
+        and more
+    </p>
+
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+            id="shopSearch"
+            type="text"
+            placeholder="Search Shops by name or category...."
+            data-i18n-placeholder="shops_search_placeholder"
+        >
+
+        <button
+            id="searchBtn"
+            class="search-btn"
+            data-i18n="shops_search_btn"
+        >
+            Search
+        </button>
+
+        <div class="search-box-filter">
+            <button
+                id="filter-btn"
+                data-i18n="shops_filters_btn"
+            >
+                Filters
+            </button>
+
+            <div class="filter-options" id="filter-menu">
+                {% for filter in shop_filters %}
+                <div class="option">
+                    <label>
+                        <input type="checkbox" value="{{ filter }}">
+                        <span data-i18n="shop_filter_{{ filter|lower|replace(' ', '_') }}">
+                            {{ filter }}
+                        </span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!------------------------------- AJAX Search Result ---------------------------->
+<section id="shop-results">
+    <div id="shops-list" class="shop-list"></div>
+</section>
+
+<!-----------------------------shops list (normal list)----------------------------->
+<section>
+    <div id="all-shops" class="featured-cards">
+
+        {% for shop in shops %}
+        <div class="featured-ric">
+            <div class="featured-card">
+
+                <a href="{{ url_for('shop_page.shop_page', shop_id=shop.shop_id) }}">
+                    <img src="{{ shop.image_url }}" alt="{{ shop.name }}">
+                    <span class="discount-badge">{{ shop.badge }}</span>
+
+                    <h3>{{ shop.name }}</h3>
+                    <p>{{ shop.category }}</p>
+                    <p2><i class="fa-solid fa-location-dot"></i> {{ shop.address }}</p2>
+                </a>
+
+                <p3><i class="fa-solid fa-star"></i> 4.9</p3>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search_shops.js') }}"></script>
+{% endblock %}

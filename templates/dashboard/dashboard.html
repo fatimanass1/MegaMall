@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – MegaMall{% endblock %}
+
+{% block content %}
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    <nav class="menu">
+      <a href="{{ url_for('dashboard.dashboard') }}" class="menu-item active">
+        <i class="fa-solid fa-gauge"></i>
+        <span data-i18n="dash_sidebar_overview">Overview</span>
+      </a>
+      <a href="{{ url_for('dash_products.dash_products') }}" class="menu-item">
+        <i class="fa-solid fa-box-open"></i>
+        <span data-i18n="dash_sidebar_products">Products</span>
+      </a>
+      <a href="{{ url_for('dash_orders.dash_orders') }}" class="menu-item">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span data-i18n="dash_sidebar_orders">Orders</span>
+      </a>
+      <a href="{{ url_for('dash_reviews.dash_reviews') }}" class="menu-item">
+        <i class="fa-regular fa-star"></i>
+        <span data-i18n="dash_sidebar_reviews">Reviews</span>
+      </a>
+      <a href="{{ url_for('dash_customers.dash_customers') }}" class="menu-item">
+        <i class="fa-solid fa-users"></i>
+        <span data-i18n="dash_sidebar_customers">Customers</span>
+      </a>
+      <a href="{{ url_for('dash_settings.dash_settings') }}" class="menu-item">
+        <i class="fa-solid fa-gear"></i>
+        <span data-i18n="dash_sidebar_settings">Settings</span>
+      </a>
+
+      <div class="menu-sep"></div>
+
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- KPI CARDS -->
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-icon purple"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div>
+          <h3 id="kpiRevenue">$1,200</h3>
+          <p data-i18n="dash_kpi_revenue_label">Shop Revenue (30d)</p>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="kpi-icon green"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div>
+          <h3 id="kpiOrders">{{ order_no }}</h3>
+          <p data-i18n="dash_kpi_orders_label">Shop Orders</p>
+        </div>
+      </div>
+
+      <div class="card kpi">
+        <div class="kpi-icon pink"><i class="fa-regular fa-user"></i></div>
+        <div>
+          <h3 id="kpiUsers">{{ users_no }}</h3>
+          <p data-i18n="dash_kpi_customers_label">Your Customers</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="grid-2">
+      <div class="card chart-card">
+        <div class="card-head">
+          <h4 data-i18n="dash_chart_revenue_orders_title">Revenue & Orders</h4>
+          <div class="legend">
+            <span class="dot dot-1"></span>
+            <span data-i18n="dash_chart_legend_revenue">Revenue</span>
+            <span class="dot dot-2"></span>
+            <span data-i18n="dash_chart_legend_orders">Orders</span>
+          </div>
+        </div>
+        <canvas id="revOrdersLine"></canvas>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <h4 data-i18n="dash_chart_orders_status_title">Orders Status</h4>
+        </div>
+        <canvas id="orderStatusDonut"></canvas>
+      </div>
+    </section>
+
+    <!-- LOW STOCK + LATEST REVIEWS -->
+    <section class="grid-2 mg-top">
+      <div class="card table-card">
+        <div class="card-head">
+          <h4 data-i18n="dash_low_stock_title">Low Stock Products</h4>
+        </div>
+        <ul class="alerts" id="lowStockList">
+          {% for item in low_stock_products %}
+          <li>{{ item.name }} — {{ item.stock }} left!</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h4 data-i18n="dash_recent_reviews_title">Recent Reviews</h4>
+        </div>
+        <ul class="alerts">
+          <li data-i18n-html="dash_recent_review_1">Great quality! <b>Maryam H.</b></li>
+          <li data-i18n-html="dash_recent_review_2">Fast delivery! <b>Ali N.</b></li>
+          <li data-i18n-html="dash_recent_review_3">Colors matched perfectly <b>Rana F.</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- RECENT ORDERS -->
+    <section class="card table-card mg-top">
+      <div class="card-head between">
+        <h4 data-i18n="dash_recent_orders_title">Recent Orders</h4>
+        <div class="filters">
+          <select id="filterPeriod">
+            <option value="7" data-i18n="dash_recent_orders_filter_period_7">Last 7 days</option>
+            <option value="30" selected data-i18n="dash_recent_orders_filter_period_30">Last 30 days</option>
+            <option value="90" data-i18n="dash_recent_orders_filter_period_90">Last 90 days</option>
+          </select>
+
+          <select id="filterStatus">
+            <option value="all" selected data-i18n="dash_recent_orders_filter_status_all">All</option>
+            <option value="processing" data-i18n="dash_recent_orders_filter_status_processing">Processing</option>
+            <option value="shipped" data-i18n="dash_recent_orders_filter_status_shipped">Shipped</option>
+            <option value="delivered" data-i18n="dash_recent_orders_filter_status_delivered">Delivered</option>
+            <option value="cancelled" data-i18n="dash_recent_orders_filter_status_cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="mm-table">
+          <thead>
+            <tr>
+              <th data-i18n="dash_recent_orders_th_id">Order ID</th>
+              <th data-i18n="dash_recent_orders_th_customer">Customer</th>
+              <th data-i18n="dash_recent_orders_th_date">Date</th>
+              <th data-i18n="dash_recent_orders_th_total">Total</th>
+              <th data-i18n="dash_recent_orders_th_status">Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td>#{{ order.order_id }}</td>
+              <td>{{ order.full_name }}</td>
+              <td>{{ order.created_at.split(" ")[0] }}</td>
+              <td>${{ order.total_amount }}</td>
+              <td>{{ order.status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Line Chart
+  const ctx1 = document.getElementById("revOrdersLine");
+  new Chart(ctx1, {
+    type: "line",
+    data: {
+      labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul"],
+      datasets: [
+        {
+          label: "Shop Revenue",
+          data: [2500, 3200, 2800, 4000, 3700, 4200, 3900],
+          borderColor: "#7f4f82",
+          tension: 0.4
+        },
+        {
+          label: "Shop Orders",
+          data: [20,25,22,30,28,35,32],
+          borderColor: "#ff6384",
+          tension: 0.4
+        }
+      ]
+    }
+  });
+
+  // Donut Chart
+  const ctx2 = document.getElementById("orderStatusDonut");
+  new Chart(ctx2, {
+    type: "doughnut",
+    data: {
+      labels: ["Processing", "Shipped", "Delivered", "Cancelled"],
+      datasets: [{
+        data: [10, 5, 30, 2],
+        backgroundColor: ["#7f4f82", "#36a2eb", "#4bc0c0", "#ff6384"]
+      }]
+    },
+    options: { cutout: "70%" }
+  });
+</script>
+
+{% endblock %}

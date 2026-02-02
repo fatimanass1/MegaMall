@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}MegaMall{% endblock %}
+
+{% block content %}
+
+<main class="contact-page">
+
+  <section class="contact-hero">
+    <img src="{{ url_for('static', filename='images/banr.png') }}" alt="MegaMall Contact" class="hero-img">
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <h1 data-i18n="contact_title">Contact us</h1>
+      <p data-i18n-html="contact_subtitle">
+        MegaMall is ready to provide the right solution<br> according to your needs
+      </p>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact-container">
+    <div class="contact-info">
+
+      <h2 data-i18n="contact_get_in_touch">Get in touch</h2>
+
+      <p class="desc" data-i18n="contact_desc">
+        Discover world-class shopping, dining, and entertainment — we’re here to help you every step of the way.
+      </p>
+
+      <div class="info-item">
+        <i class="fa-solid fa-location-dot"></i>
+        <div>
+          <h3 data-i18n="contact_head_office">Head Office</h3>
+          <p data-i18n="contact_address">Al-Karadah, City Center</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <i class="fa-solid fa-envelope"></i>
+        <div>
+          <h3 data-i18n="contact_email_us">Email Us</h3>
+          <p data-i18n-html="contact_emails">
+            info@megamall.com<br>support@megamall.com
+          </p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <i class="fa-solid fa-phone"></i>
+        <div>
+          <h3 data-i18n="contact_call_us">Call Us</h3>
+          <p data-i18n="contact_phone">Phone: 07751849634</p>
+        </div>
+      </div>
+
+      <div class="social">
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+
+    <div class="contact-form">
+      <h2 data-i18n="contact_form_title">Send us a message</h2>
+
+      <form>
+        <div class="form-row">
+          <input type="text" placeholder="Name" data-i18n-placeholder="contact_name_placeholder">
+          <input type="text" placeholder="Company" data-i18n-placeholder="contact_company_placeholder">
+        </div>
+
+        <div class="form-row">
+          <input type="text" placeholder="Phone" data-i18n-placeholder="contact_phone_placeholder">
+          <input type="email" placeholder="Email" data-i18n-placeholder="contact_email_placeholder">
+        </div>
+
+        <input type="text" placeholder="Subject" data-i18n-placeholder="contact_subject_placeholder">
+        
+        <textarea placeholder="Message" data-i18n-placeholder="contact_message_placeholder"></textarea>
+
+        <button type="submit" data-i18n="contact_send_btn">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Map Section -->
+  <section class="map-section" id="mall-map">
+    <iframe
+      src="https://www.google.com/maps?q=33.2997,44.3935&hl=en&z=16&output=embed"
+      allowfullscreen=""
+      loading="lazy"
+    ></iframe>
+  </section>
+
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %} MegaMall {% endblock %}
+
+{% block content %}
+
+<!-----------------------Hero---------------------------->
+<section class="hero">
+  <div class="heroo-content">
+    <p class="off-pr" data-i18n="hero_badge">
+      New Season Sale - Up to 70% Off
+    </p>
+
+    <h1 data-i18n-html="hero_title">
+      Your Ultimate <br><span> Shopping <br> Destination </span>
+    </h1>
+
+    <p class="lead" data-i18n-html="hero_lead">
+      Discover world-class shopping, dining, and <br>
+      entertainment experiences all under one roof. Over 300<br>
+      stores waiting for you.
+    </p>
+
+    <div class="hero-actions">
+      <button class="left-button">
+        <a href="{{ url_for('shops.shops') }}" data-i18n="hero_btn_shops">
+          Explore Shops →
+        </a>
+      </button>
+      <button class="right-button">
+        <a href="{{ url_for('offers.offers') }}" data-i18n="hero_btn_offers">
+          View Offers
+        </a>
+      </button>
+    </div>
+
+    <ul class="hero-state">
+      <li>
+        <strong>100+</strong><br>
+        <span data-i18n="hero_stat_stores">Stores</span>
+      </li>
+      <li>
+        <strong><span2>25+</span2></strong><br>
+        <span data-i18n="hero_stat_restaurants">Resturants</span>
+      </li>
+      <li>
+        <strong>10+</strong><br>
+        <span data-i18n="hero_stat_cinemas">Cinema Halls</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="hero-image">
+    <div class="hero-ric">
+      <img src="{{ url_for('static', filename='images/mega-mall-exterior-parking.png') }}"
+           alt="MegaMall" class="hero-img">
+    </div>
+  </div>
+</section>
+
+<!-- Category Section -->
+<section class="category" id="category-section">
+  <div class="category-header">
+    <h2 data-i18n="category_title">Shop by Category</h2>
+    <p data-i18n="category_subtitle">
+      Explore our diverse range of shopping categories
+    </p>
+  </div>
+
+  <div class="category-cards">
+    {% set categories = [
+      {'name': 'Fashion', 'stores': 60, 'image': 'images/virtual-mall-womens-dresses-vibrant.png'},
+      {'name': 'Watch & Jewellery', 'stores': 25, 'image': 'images/virtual-mall-gold-store.png'},
+      {'name': 'Parfums', 'stores': 23, 'image': 'images/virtual-mall-perfume-shop.png'},
+      {'name': 'Electronics', 'stores': 23, 'image': 'images/virtual-mall-store-electronics.png'},
+      {'name': 'Kids & Toys', 'stores': 15, 'image': 'images/virtual-mall-toys-store.png'},
+      {'name': 'Home & Living', 'stores': 10, 'image': 'images/virtual-mall-bedding-curtains-store.png'},
+      {'name': 'Beauty', 'stores': 20, 'image': 'images/12fc500d-a355-45b2-add9-be7055af1afe.png'},
+      {'name': 'Fitness', 'stores': 3, 'image': 'images/unnamed (1).jpg'}
+    ] %}
+
+    {% for cat in categories %}
+   <div class="category-card">
+  <a href="{{ url_for('shops.shops', category=cat.name) }}">
+    <img src="{{ url_for('static', filename=cat.image) }}" alt="{{ cat.name }}">
+    <h3>{{ cat.name }}</h3>
+    <p>
+      {{ cat.stores }}
+      <span data-i18n="category_stores_suffix">Stores</span>
+    </p>
+  </a>
+</div>
+
+
+    {% endfor %}
+  </div>
+</section>
+
+<!-----------------------------Featured------------------------------->
+<section class="featured">
+  <div class="featured-header">
+    <h2 data-i18n="featured_title">Featured Shops</h2>
+    <p data-i18n="featured_subtitle">
+      Explore our top-rated shops offering style, quality, and value in every product.
+    </p>
+  </div>
+
+  <div class="view-btn">
+    <a href="{{ url_for('shops.shops') }}">
+      <button class="viewall" data-i18n="btn_view_all_shops">View All →</button>
+    </a>
+  </div>
+
+  <div class="featured-cards">
+    {% for shop in shops %}
+    <div class="featured-ric">
+      <div class="featured-card">
+        <a href="{{ url_for('shop_page.shop_page', shop_id=shop.shop_id) }}">
+          <img src="{{ shop.image_url }}" alt="{{ shop.name }}">
+          <span class="discount-badge">{{ shop.badge }}</span>
+          <h3>{{ shop.name }}</h3>
+          <p>{{ shop.category }}</p>
+          <p2><i class="fa-solid fa-location-dot"></i> {{ shop.address }}</p2>
+        </a>
+        <p3><i class="fa-solid fa-star"></i> 4.8</p3>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-----------------------------For You------------------------------------------>
+<section class="for-you">
+  <div class="for-you-header">
+    <h2 data-i18n="foryou_title">For You</h2>
+    <p data-i18n="foryou_subtitle">
+      Specially selected products we know you’ll love.
+    </p>
+  </div>
+
+  <div class="view-btn">
+    <a href="{{ url_for('products.products') }}">
+      <button class="viewall" data-i18n="btn_view_all_products">View All →</button>
+    </a>
+  </div>
+
+  <div class="products-cards">
+    {% for product in products %}
+    <div class="products-ric">
+      <div class="products-card">
+        <a href="{{ url_for('product_page.product_page', product_id=product.product_id) }}">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.description }}</p>
+          <p2>${{ product.price }}</p2>
+          <p3><i class="fa-solid fa-star"></i> 4.5 </p3>
+        </a>
+        <div class="card-btn">
+          <button class="add"
+                  data-product-id="{{ product.product_id }}"
+                  data-i18n="btn_add_to_cart">
+            Add To Cart
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-----------------------------Exclusive Offers---------------------------------->
+<section class="exclusive">
+  <div class="exclusive-header">
+    <h2 data-i18n="exclusive_title">Exclusive Offers</h2>
+    <p data-i18n="exclusive_subtitle">Don't miss out on these amazing deals</p>
+  </div>
+
+  <div class="view-btn">
+    <a href="{{ url_for('offers.offers') }}">
+      <button class="viewall" data-i18n="btn_view_all_offers">View All →</button>
+    </a>
+  </div>
+
+  <div class="exclusive-cards">
+    {% set exclusive_offers = [
+      {'title':'Fashion Week Sale','description':'Massive discounts on premium fashion brands','image':'images/licensed-image.jfif','badge':'Up to 70% Off','valid':'Nov 30, 2025','link':'offers-html'},
+      {'title':'Perfume Paradise Offer','description':'Buy 1 and get 1 free on selected fragrances.','image':'images/bec49892-154c-4855-b591-dc4bffc9971c.png','badge':'Buy 1 Get 1','valid':'Nov 30, 2025','link':'offers-html'},
+      {'title':'Luxury Watch Sale','description':'Exclusive discounts on premium timepieces.','image':'images/6fbb76dc-d1b0-4d7a-b92f-e8fcebcb87dd.png','badge':'50% Off','valid':'Dec 31, 2025','link':'offers-html'}
+    ] %}
+
+    {% for offer in exclusive_offers %}
+    <div class="exclusive-ric">
+      <div class="exclusive-card">
+        <img src="{{ url_for('static', filename=offer.image) }}" alt="{{ offer.title }}">
+        <span class="discount-badge">{{ offer.badge }}</span>
+        <div class="exclusive-text">
+          <h3>{{ offer.title }}</h3>
+          <p>{{ offer.description }}</p>
+          <p2>
+            <i class="fa-solid fa-clock"></i>
+            <span data-i18n="exclusive_valid_until">Valid until</span>
+            {{ offer.valid }}
+          </p2>
+        </div>
+        <div class="claim-btn">
+          <a href="{{ url_for('offers.offers') }}">
+            <button class="claim" data-i18n="btn_claim_offer">
+              Claim Offer →
+            </button>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}

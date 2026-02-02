@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Offers – MegaMall{% endblock %}
+
+{% block content %}
+
+<!---------------- Hero Section ---------------->
+<section class="offers-hero">
+    <div class="hero-content">
+        <h1 data-i18n="offers_hero_title">Hot Deals & Offers</h1>
+        <p data-i18n="offers_hero_subtitle">Shop the best discounts across all MegaMall categories!</p>
+
+        {% set offer_filters = [
+        {'label_key': 'offers_filter_all', 'label': 'All Offers', 'active': True},
+        {'label_key': 'offers_filter_flash', 'label': 'Flash Deals'},
+        {'label_key': 'offers_filter_fashion', 'label': 'Fashion'},
+        {'label_key': 'offers_filter_electronics', 'label': 'Electronics'},
+        {'label_key': 'offers_filter_beauty', 'label': 'Beauty'}
+        ] %}
+
+        <div class="filter-buttons">
+            {% for btn in offer_filters %}
+            <button class="filter-btn {% if btn.active %}active{% endif %}" data-i18n="{{ btn.label_key }}">
+                {{ btn.label }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!---------------- Flash Sale Section ---------------->
+<section class="flash-sale">
+    <div class="flash-header">
+        <h2 data-i18n="offers_flash_title">⚡ Flash Sale Ends In</h2>
+        <div id="countdown">
+            <span id="hours">00</span>:
+            <span id="minutes">00</span>:
+            <span id="seconds">00</span>
+        </div>
+    </div>
+
+    <div class="flash-cards">
+        {% for product in flash_products %}
+        <div class="flash-card">
+
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+            <h3 data-i18n="{{ product.name_key }}">{{ product.name }}</h3>
+            <p data-i18n="{{ product.desc_key }}">{{ product.description }}</p>
+            <div class="offers-price-box">
+                <span class="old-price">{{ product.old_price }}</span>
+                <span class="new-price">{{ product.new_price }}</span>
+            </div>
+            <button class="add" data-i18n="btn_add_to_cart" data-product-id="{{ product.product_id }}">Add To
+                Cart</button>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!---------------- Offers Products Section ---------------->
+<section class="offers-section">
+    <h2 data-i18n="offers_special_title">Today's Special Offers</h2>
+
+    <div class="offers-cards">
+        {% for product in offer_products %}
+        <div class="offers-card">
+            <a href="{{ url_for('product_page.product_page', product_id=product.product_id) }}">
+                <img src="{{ product.image }}" alt="{{ product.name }}">
+                <h3 data-i18n="{{ product.name_key }}">{{ product.name }}</h3>
+                <p data-i18n="{{ product.desc_key }}">{{ product.description }}</p>
+                <div class="offers-price-box">
+                    <span class="old-price">{{ product.old_price }}</span>
+                    <span class="new-price">{{ product.new_price }}</span>
+                </div>
+            </a>
+            <div class="card-btn">
+                <button class="add" data-product-id="{{ product.product_id }}" data-i18n="btn_add_to_cart">
+                    Add To Cart
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/offers.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}

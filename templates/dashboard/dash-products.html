@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Products – Dashboard{% endblock %}
+
+{% block content %}
+
+<!------------ Layout ----------->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    {% set sidebar_items = [
+      {'url': 'dashboard.dashboard', 'icon': 'fa-solid fa-gauge', 'label': 'Overview', 'i18n': 'dash_sidebar_overview'},
+      {'url': 'dash_products.dash_products', 'icon': 'fa-solid fa-box-open', 'label': 'Products', 'i18n': 'dash_sidebar_products', 'active': True},
+      {'url': 'dash_orders.dash_orders', 'icon': 'fa-solid fa-bag-shopping', 'label': 'Orders', 'i18n': 'dash_sidebar_orders'},
+      {'url': 'dash_reviews.dash_reviews', 'icon': 'fa-regular fa-star', 'label': 'Reviews', 'i18n': 'dash_sidebar_reviews'},
+      {'url': 'dash_customers.dash_customers', 'icon': 'fa-solid fa-users', 'label': 'Customers', 'i18n': 'dash_sidebar_customers'},
+      {'url': 'dash_settings.dash_settings', 'icon': 'fa-solid fa-gear', 'label': 'Settings', 'i18n': 'dash_sidebar_settings'}
+    ] %}
+
+    <nav class="menu">
+      {% for item in sidebar_items %}
+      <a href="{{ url_for(item.url) }}" class="menu-item {% if item.active %}active{% endif %}">
+        <i class="{{ item.icon }}"></i>
+        <span data-i18n="{{ item.i18n }}">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+      <div class="menu-sep"></div>
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <div class="page-header between">
+      <h2 data-i18n="dash_products_title">Products Management</h2>
+      <button class="add-btn" id="openModalBtn" data-i18n="dash_products_add_btn">
+        <i class="fa-solid fa-plus"></i> Add New Product
+      </button>
+    </div>
+
+
+    <!-- FILTERS -->
+    {% set filters = {
+      'categories': {
+        'id': 'filterCategory',
+        'options': [
+          {'value': 'all', 'label': 'All Categories', 'selected': True, 'i18n': 'prod_filter_cat_all'},
+          {'value': 'clothes', 'label': 'Clothes', 'i18n': 'prod_filter_cat_clothes'},
+          {'value': 'beauty', 'label': 'Beauty', 'i18n': 'prod_filter_cat_beauty'},
+          {'value': 'accessories', 'label': 'Accessories', 'i18n': 'prod_filter_cat_accessories'},
+          {'value': 'bags', 'label': 'Bags', 'i18n': 'prod_filter_cat_bags'}
+        ]
+      },
+      'status': {
+        'id': 'filterStatus',
+        'options': [
+          {'value': 'all', 'label': 'All Status', 'selected': True, 'i18n': 'prod_filter_status_all'},
+          {'value': 'in-stock', 'label': 'In Stock', 'i18n': 'prod_filter_status_in_stock'},
+          {'value': 'out-of-stock', 'label': 'Out of Stock', 'i18n': 'prod_filter_status_out_stock'}
+        ]
+      }
+    } %}
+
+    <div class="filters-bar">
+
+      <!-- Category Filter -->
+      <select id="{{ filters.categories.id }}">
+        {% for option in filters.categories.options %}
+        <option
+          value="{{ option.value }}"
+          {% if option.selected %}selected{% endif %}
+          data-i18n="{{ option.i18n }}"
+        >
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <!-- Status Filter -->
+      <select id="{{ filters.status.id }}">
+        {% for option in filters.status.options %}
+        <option
+          value="{{ option.value }}"
+          {% if option.selected %}selected{% endif %}
+          data-i18n="{{ option.i18n }}"
+        >
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input
+        type="text"
+        id="searchProduct"
+        placeholder="Search by name or ID..."
+        data-i18n-placeholder="prod_search_placeholder"
+      >
+
+    </div>
+
+
+    <!-- PRODUCTS TABLE -->
+    <section class="card table-card mg-top">
+      <div class="table-wrap">
+        <table class="mm-table">
+
+          <thead>
+            <tr>
+              <th data-i18n="dash_products_th_image">Image</th>
+              <th data-i18n="dash_products_th_name">Product Name</th>
+              <th data-i18n="dash_products_th_category">Category</th>
+              <th data-i18n="dash_products_th_price">Price</th>
+              <th data-i18n="dash_products_th_stock">Stock</th>
+              <th data-i18n="dash_products_th_status">Status</th>
+              <th data-i18n="dash_products_th_actions">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td><img src="{{ product.image_url }}" class="prod-img"></td>
+              <td>{{ product.name }}</td>
+              <td>{{ product.shop_category }}</td>
+              <td>{{ product.price }}</td>
+              <td>{{ product.stock }}</td>
+
+              <td>
+                {% if product.status == 'available' %}
+                <span class="status available" data-i18n="prod_status_available">In Stock</span>
+                {% elif product.status == 'low' %}
+                <span class="status low" data-i18n="prod_status_low">Low Stock</span>
+                {% elif product.status == 'out' %}
+                <span class="status out" data-i18n="prod_status_out">Out of Stock</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <button
+                  class="mini-btn edit"
+                  title="Edit"
+                  data-i18n-title="dash_products_btn_edit_title"
+                >
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button
+                  class="mini-btn delete"
+                  title="Delete"
+                  data-i18n-title="dash_products_btn_delete_title"
+                >
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal" id="addProductModal">
+  <div class="modal-content">
+
+    <h3 data-i18n="dash_products_modal_title">Add New Product</h3>
+
+    {% set product_fields = [
+      {
+        'label': 'Product Name',
+        'i18n_label': 'prod_field_name_label',
+        'name': 'name',
+        'type': 'text',
+        'placeholder': 'Enter product name',
+        'i18n_placeholder': 'prod_field_name_placeholder',
+        'required': True
+      },
+      {
+        'label': 'Description',
+        'i18n_label': 'prod_field_desc_label',
+        'name': 'description',
+        'type': 'text',
+        'placeholder': 'Enter product description',
+        'i18n_placeholder': 'prod_field_desc_placeholder',
+        'required': True
+      },
+      {
+        'label': 'Price',
+        'i18n_label': 'prod_field_price_label',
+        'name': 'price',
+        'type': 'number',
+        'placeholder': 'Enter price',
+        'i18n_placeholder': 'prod_field_price_placeholder',
+        'required': True
+      },
+      {
+        'label': 'Stock Quantity',
+        'i18n_label': 'prod_field_stock_label',
+        'name': 'stock',
+        'type': 'number',
+        'placeholder': 'Enter stock amount',
+        'i18n_placeholder': 'prod_field_stock_placeholder',
+        'required': True
+      },
+      {
+        'label': 'Upload Image',
+        'i18n_label': 'prod_field_image_label',
+        'name': 'image',
+        'type': 'file',
+        'accept': 'image/*',
+        'required': True
+      }
+    ] %}
+
+    <form id="addProductForm" enctype="multipart/form-data">
+
+      {% for field in product_fields %}
+      <label data-i18n="{{ field.i18n_label }}">{{ field.label }}</label>
+      <input
+        type="{{ field.type }}"
+        name="{{ field.name }}"
+        {% if field.placeholder %}placeholder="{{ field.placeholder }}"{% endif %}
+        {% if field.i18n_placeholder %}data-i18n-placeholder="{{ field.i18n_placeholder }}"{% endif %}
+        {% if field.accept %}accept="{{ field.accept }}"{% endif %}
+        {% if field.required %}required{% endif %}
+      >
+      {% endfor %}
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="close-btn"
+          id="closeModalBtn"
+          data-i18n="dash_products_modal_cancel"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="save-btn"
+          data-i18n="dash_products_modal_save"
+        >
+          Save
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Settings – Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <span class="title" data-i18n="dash_sidebar_title">Shop Admin</span>
+    </div>
+
+    {% set sidebar_links = [
+      {'url': 'dashboard.dashboard', 'icon': 'fa-solid fa-gauge', 'label': 'Overview', 'i18n': 'dash_sidebar_overview'},
+      {'url': 'dash_products.dash_products', 'icon': 'fa-solid fa-box-open', 'label': 'Products', 'i18n': 'dash_sidebar_products'},
+      {'url': 'dash_orders.dash_orders', 'icon': 'fa-solid fa-bag-shopping', 'label': 'Orders', 'i18n': 'dash_sidebar_orders'},
+      {'url': 'dash_reviews.dash_reviews', 'icon': 'fa-regular fa-star', 'label': 'Reviews', 'i18n': 'dash_sidebar_reviews'},
+      {'url': 'dash_customers.dash_customers', 'icon': 'fa-solid fa-users', 'label': 'Customers', 'i18n': 'dash_sidebar_customers'},
+      {'url': 'dash_settings.dash_settings', 'icon': 'fa-solid fa-gear', 'label': 'Settings', 'i18n': 'dash_sidebar_settings', 'active': True}
+    ] %}
+
+    <nav class="menu">
+      {% for link in sidebar_links %}
+      <a href="{{ url_for(link.url) }}" class="menu-item {% if link.active %}active{% endif %}">
+        <i class="{{ link.icon }}"></i>
+        <span data-i18n="{{ link.i18n }}">{{ link.label }}</span>
+      </a>
+      {% endfor %}
+      <div class="menu-sep"></div>
+      <a href="{{ url_for('auth_bp.logout') }}" class="menu-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span data-i18n="dash_logout">Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <div class="page-header">
+      <h2 data-i18n="dash_settings_title">Shop Settings</h2>
+      <p data-i18n="dash_settings_subtitle">
+        Manage your shop information, account details, and preferences.
+      </p>
+    </div>
+
+    <form
+      id="settingsForm"
+      class="card settings-form"
+      action="{{ url_for('dash_settings.save_settings') }}"
+      method="POST"
+    >
+
+      <!-- Shop Info -->
+      <section class="settings-section">
+        <h3 data-i18n="settings_shop_info_title">
+          <i class="fa-solid fa-store"></i> Shop Information
+        </h3>
+
+        {% set shop_info_fields = [
+          {
+            'label': 'Shop Name',
+            'type': 'text',
+            'name': 'shop_name',
+            'value': shop.name,
+            'wide': False,
+            'i18n_label': 'settings_shop_name_label',
+            'i18n_placeholder': 'settings_shop_name_placeholder'
+          },
+          {
+            'label': 'Category',
+            'type': 'text',
+            'name': 'category',
+            'value': shop.category,
+            'wide': False,
+            'i18n_label': 'settings_shop_category_label',
+            'i18n_placeholder': 'settings_shop_category_placeholder'
+          },
+          {
+            'label': 'Phone',
+            'type': 'text',
+            'name': 'phone',
+            'value': '',
+            'wide': False,
+            'i18n_label': 'settings_shop_phone_label',
+            'i18n_placeholder': 'settings_shop_phone_placeholder'
+          },
+          {
+            'label': 'Email',
+            'type': 'email',
+            'name': 'email',
+            'value': user.email,
+            'wide': False,
+            'i18n_label': 'settings_shop_email_label',
+            'i18n_placeholder': 'settings_shop_email_placeholder'
+          },
+          {
+            'label': 'Address',
+            'type': 'text',
+            'name': 'address',
+            'value': shop.address,
+            'wide': True,
+            'i18n_label': 'settings_shop_address_label',
+            'i18n_placeholder': 'settings_shop_address_placeholder'
+          }
+        ] %}
+
+        <div class="form-grid">
+          {% for field in shop_info_fields %}
+          <div class="form-group {% if field.wide %}wide{% endif %}">
+            <label data-i18n="{{ field.i18n_label }}">{{ field.label }}</label>
+            <input
+              type="{{ field.type }}"
+              name="{{ field.name }}"
+              value="{{ field.value }}"
+              placeholder="{{ field.label }}"
+              data-i18n-placeholder="{{ field.i18n_placeholder }}"
+            >
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Account Settings -->
+      <section class="settings-section">
+        <h3 data-i18n="settings_account_title">
+          <i class="fa-solid fa-user-gear"></i> Account Settings
+        </h3>
+
+        {% set account_fields = [
+          {
+            'label': 'Username',
+            'type': 'text',
+            'name': 'username',
+            'value': user.username,
+            'i18n_label': 'settings_account_username_label',
+            'i18n_placeholder': 'settings_account_username_placeholder'
+          },
+          {
+            'label': 'Password',
+            'type': 'password',
+            'name': 'password',
+            'value': '',
+            'i18n_label': 'settings_account_password_label',
+            'i18n_placeholder': 'settings_account_password_placeholder'
+          },
+          {
+            'label': 'Confirm Password',
+            'type': 'password',
+            'name': 'confirm_password',
+            'value': '',
+            'i18n_label': 'settings_account_confirm_password_label',
+            'i18n_placeholder': 'settings_account_confirm_password_placeholder'
+          }
+        ] %}
+
+        <div class="form-grid">
+          {% for field in account_fields %}
+          <div class="form-group">
+            <label data-i18n="{{ field.i18n_label }}">{{ field.label }}</label>
+            <input
+              type="{{ field.type }}"
+              name="{{ field.name }}"
+              value="{{ field.value }}"
+              data-i18n-placeholder="{{ field.i18n_placeholder }}"
+              placeholder="{{ field.label }}"
+            >
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Preferences -->
+      <section class="settings-section">
+        <h3 data-i18n="settings_preferences_title">
+          <i class="fa-solid fa-sliders"></i> Preferences
+        </h3>
+
+        {% set preferences = [
+          {
+            'label': 'Language',
+            'i18n_label': 'settings_pref_language_label',
+            'options': [
+              {'text': 'English', 'i18n': 'settings_lang_en'},
+              {'text': 'Arabic', 'i18n': 'settings_lang_ar'}
+            ],
+            'selected': 'English'
+          },
+          {
+            'label': 'Currency',
+            'i18n_label': 'settings_pref_currency_label',
+            'options': [
+              {'text': 'USD ($)', 'i18n': 'settings_currency_usd'},
+              {'text': 'IQD (ع.د)', 'i18n': 'settings_currency_iqd'}
+            ],
+            'selected': 'USD ($)'
+          }
+        ] %}
+
+        <div class="form-grid">
+          {% for pref in preferences %}
+          <div class="form-group">
+            <label data-i18n="{{ pref.i18n_label }}">{{ pref.label }}</label>
+            <select>
+              {% for opt in pref.options %}
+              <option
+                {% if opt.text == pref.selected %}selected{% endif %}
+                data-i18n="{{ opt.i18n }}"
+              >
+                {{ opt.text }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" class="save-btn">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span data-i18n="settings_save_btn">Save Changes</span>
+        </button>
+      </div>
+
+    </form>
+
+  </main>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("settingsForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  alert("Settings saved!");
+  });
+</script>
+{% endblock %}
